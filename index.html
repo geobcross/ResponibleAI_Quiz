@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB-731 — Match the Responsible AI Principle</title>
+<style>
+  :root{
+    --blue:#0067b8; --blue-dark:#004e8c; --ink:#201f1e; --muted:#605e5c;
+    --line:#e1dfdd; --bg:#f3f2f1; --card:#ffffff; --good:#107c10; --good-bg:#dff6dd;
+    --bad:#a4262c; --bad-bg:#fde7e9; --accent:#b4009e; --shadow:0 1.6px 3.6px rgba(0,0,0,.12),0 .3px .9px rgba(0,0,0,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+
+  header{background:linear-gradient(120deg,#004e8c,#0067b8 50%,#b4009e);color:#fff;border-radius:14px;
+    padding:22px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  header h1{margin:0 0 4px;font-size:1.55rem;font-weight:700;letter-spacing:.2px}
+  header .sub{opacity:.92;font-size:.98rem;font-weight:400}
+  header .pill{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px}
+
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    margin:16px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow)}
+  .stat{display:flex;align-items:center;gap:8px;font-size:.92rem}
+  .stat b{font-size:1.15rem}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem;color:var(--blue-dark)}
+  .timer.warn{color:#b35900}
+  .timer.danger{color:var(--bad)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{font-family:inherit;font-size:.9rem;font-weight:600;border-radius:8px;border:1px solid var(--blue);
+    background:var(--blue);color:#fff;padding:9px 16px;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+  button:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+  button.ghost{background:#fff;color:var(--blue-dark);border-color:#c7c6c4}
+  button.ghost:hover{background:#f3f2f1}
+  button:disabled{opacity:.45;cursor:not-allowed}
+
+  .how{background:#fceaf8;border:1px solid #f2c2e7;border-left:4px solid var(--accent);border-radius:10px;
+    padding:11px 16px;margin:10px 0 18px;font-size:.9rem;color:#6e0060}
+  .how b{color:#94007f}
+
+  /* Tray */
+  .tray{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .tray h2{margin:0 0 4px;font-size:1rem;color:#94007f}
+  .tray p{margin:0 0 12px;font-size:.82rem;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;min-height:46px}
+
+  .chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--accent);
+    color:#7a006a;border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:600;cursor:grab;
+    user-select:none;touch-action:none;box-shadow:var(--shadow);transition:transform .08s,box-shadow .12s}
+  .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+  .chip:active{cursor:grabbing}
+  .chip.dragging{opacity:.45}
+  .chip.selected{outline:3px solid #ffb900;outline-offset:1px;transform:translateY(-1px)}
+  .chip.placed{cursor:grab}
+
+  /* Scenario cards */
+  .cards{display:grid;gap:14px}
+  .scn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 250px;gap:16px;align-items:center}
+  @media(max-width:680px){.scn{grid-template-columns:1fr}}
+  .scn .txt{font-size:.95rem}
+  .scn .num{display:inline-block;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;
+    border-radius:6px;padding:1px 8px;margin-bottom:6px}
+  .scn .why{display:none;margin-top:9px;font-size:.84rem;border-radius:8px;padding:8px 11px}
+  .scn.revealed .why{display:block}
+  .scn .why.ok{background:var(--good-bg);color:#0b5e0b;border:1px solid #a7e3a7}
+  .scn .why.no{background:var(--bad-bg);color:#7a1c20;border:1px solid #f1b9bc}
+  .scn .why .ans{font-weight:700}
+
+  .drop{min-height:54px;border:2px dashed #c7c6c4;border-radius:10px;display:flex;align-items:center;
+    justify-content:center;padding:8px;text-align:center;color:#a19f9d;font-size:.82rem;
+    transition:.15s;background:#faf9f8}
+  .drop.over{border-color:var(--accent);background:#fceaf8;color:#94007f}
+  .drop.filled{border-style:solid}
+  .scn.correct .drop{border-color:var(--good);background:var(--good-bg)}
+  .scn.wrong .drop{border-color:var(--bad);background:var(--bad-bg)}
+  .scn.correct .drop .chip{border-color:var(--good);color:#0b5e0b}
+  .scn.correct .drop .chip .dot{background:var(--good)}
+  .scn.wrong .drop .chip{border-color:var(--bad);color:#7a1c20}
+  .scn.wrong .drop .chip .dot{background:var(--bad)}
+  .mark{font-weight:800;margin-left:6px}
+
+  /* Result banner */
+  .result{display:none;margin:18px 0 0;border-radius:12px;padding:18px 20px;text-align:center;box-shadow:var(--shadow)}
+  .result.show{display:block}
+  .result h2{margin:.1rem 0 .3rem;font-size:1.5rem}
+  .result p{margin:.2rem 0;font-size:.95rem}
+  .result .score{font-size:2.4rem;font-weight:800;line-height:1}
+  .result.win{background:var(--good-bg);border:1px solid #a7e3a7;color:#0b5e0b}
+  .result.mid{background:#fff4ce;border:1px solid #f5e2a3;color:#6b5300}
+  .result.low{background:var(--bad-bg);border:1px solid #f1b9bc;color:#7a1c20}
+
+  footer{margin-top:26px;text-align:center;font-size:.78rem;color:var(--muted)}
+  footer a{color:var(--blue-dark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="pill">AB-731 · AI Transformation Leader</span>
+    <h1>Match the Responsible AI Principle</h1>
+    <div class="sub">Read each real-world situation and drag Microsoft's Responsible AI principle that it best demonstrates.</div>
+  </header>
+
+  <div class="how">
+    <b>How to play:</b> Drag a principle from the tray onto the enterprise scenario it best demonstrates.
+    Each principle appears <b>twice</b> — there are two scenarios for each. On a touch screen,
+    <b>tap a principle to pick it up, then tap a scenario</b> to drop it. When all 12 are placed, hit
+    <b>Check answers</b>. Aim to finish in about 10 minutes.
+  </div>
+
+  <div class="bar">
+    <div class="stat">⏱️ <span>Time left</span> <span class="timer" id="timer">10:00</span></div>
+    <div class="stat">📌 <span>Placed</span> <b id="placedCount">0</b><span>/ 12</span></div>
+    <div class="btns">
+      <button id="checkBtn" disabled>Check answers</button>
+      <button id="resetBtn" class="ghost">Shuffle &amp; restart</button>
+    </div>
+  </div>
+
+  <div class="tray">
+    <h2>Responsible AI principles</h2>
+    <p>Each of the six principles appears twice — drop one onto each matching scenario. Drag, or tap to pick up then tap a scenario.</p>
+    <div class="chips" id="tray"></div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="result" id="result" role="status" aria-live="polite"></div>
+
+  <footer>
+    Built for AB-731 “Drive AI transformation in your organisation”. Covers Microsoft's six Responsible AI principles:
+    Fairness · Reliability &amp; Safety · Privacy &amp; Security · Inclusiveness · Transparency · Accountability.
+    Concepts based on the public
+    <a href="https://learn.microsoft.com/en-us/training/courses/ab-731t00" target="_blank" rel="noopener">Microsoft Learn AB-731 course</a>.
+  </footer>
+</div>
+
+<script>
+// ---- Content: Microsoft's six Responsible AI principles — two scenarios each (12 total) ----
+const SOLUTIONS = {
+  fairness:    "Fairness",
+  reliability: "Reliability & Safety",
+  privacy:     "Privacy & Security",
+  inclusive:   "Inclusiveness",
+  transparency:"Transparency",
+  accountable: "Accountability"
+};
+
+const SCENARIOS = [
+  { id:"fairness",
+    text:"A hiring-screening model is found to score equally-qualified candidates differently depending on gender. The team retrains and tests it so all applicants are treated equitably.",
+    why:"Fairness — AI systems should treat all people equitably and avoid creating or reinforcing bias against any group." },
+  { id:"fairness",
+    text:"A loan model approves applicants from some postcodes far more often than others with identical finances. The team adjusts it so location doesn't unfairly skew who gets credit.",
+    why:"Fairness — the system must not disadvantage people based on characteristics or proxies (like postcode) unrelated to the decision." },
+  { id:"reliability",
+    text:"Before rolling out an AI feature that helps guide factory equipment, the team rigorously tests it across edge cases and builds fail-safes so it behaves consistently and won't cause harm.",
+    why:"Reliability & Safety — AI should perform dependably, safely and as intended, even in unexpected conditions." },
+  { id:"reliability",
+    text:"A medical-triage assistant is stress-tested against unusual symptom combinations and given guardrails so that, when unsure, it defers to a clinician rather than giving unsafe advice.",
+    why:"Reliability & Safety — systems should fail gracefully and operate safely under uncertainty, not produce confident harmful output." },
+  { id:"privacy",
+    text:"An AI assistant only uses customer data that's been consented to, encrypts it, and ensures personal information can't leak into responses or be reached by the wrong people.",
+    why:"Privacy & Security — protect personal data, respect privacy, and secure the system against misuse or unauthorised access." },
+  { id:"privacy",
+    text:"A customer-support AI automatically redacts personal details from its logs and restricts which staff can view stored conversation transcripts.",
+    why:"Privacy & Security — minimise and protect personal data throughout the system, and control who can access it." },
+  { id:"inclusive",
+    text:"A product team designs its AI tool to work with screen readers, voice input and multiple languages so people of all abilities and backgrounds can use it.",
+    why:"Inclusiveness — AI should empower and engage everyone, and be accessible regardless of ability or background." },
+  { id:"inclusive",
+    text:"A bank builds its AI chatbot to support low-bandwidth devices and plain-language replies, so customers in rural areas and those new to digital tools aren't left behind.",
+    why:"Inclusiveness — designing for the full range of users, including those with limited connectivity or digital experience." },
+  { id:"transparency",
+    text:"When an AI declines a loan application, the bank gives a clear explanation of the factors involved and discloses that AI was used in the decision.",
+    why:"Transparency — people should understand how an AI system works and why it reached a decision, including that AI was used." },
+  { id:"transparency",
+    text:"A retailer labels AI-generated product descriptions as AI-created and documents what data the model was trained on so users understand its limits.",
+    why:"Transparency — be open about when AI is used and about a model's data and limitations so people can judge its output." },
+  { id:"accountable",
+    text:"The organisation names a governance owner and a human-review process for its AI system, so people — not the algorithm — remain answerable for its outcomes.",
+    why:"Accountability — people remain responsible for how AI systems behave, with clear human oversight and governance." },
+  { id:"accountable",
+    text:"Before launch, a company runs an impact assessment, assigns a named executive sponsor, and keeps an audit trail so there is always a person answerable for the system.",
+    why:"Accountability — clear ownership, assessment and auditability ensure humans stay responsible for AI decisions and effects." }
+];
+
+// ---- State ----
+let selectedChip = null;
+let revealed = false;
+let timeLeft = 600;
+let timerId = null;
+let started = false;
+
+const trayEl   = document.getElementById('tray');
+const cardsEl  = document.getElementById('cards');
+const timerEl  = document.getElementById('timer');
+const placedEl = document.getElementById('placedCount');
+const checkBtn = document.getElementById('checkBtn');
+const resetBtn = document.getElementById('resetBtn');
+const resultEl = document.getElementById('result');
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function makeChip(principle, uid){
+  const c=document.createElement('div');
+  c.className='chip'; c.draggable=true; c.dataset.id=uid; c.dataset.principle=principle; c.tabIndex=0;
+  c.innerHTML='<span class="dot"></span>'+SOLUTIONS[principle]+'<span class="mark"></span>';
+  c.addEventListener('dragstart',e=>{ if(revealed){e.preventDefault();return;} e.dataTransfer.setData('text/plain',uid); c.classList.add('dragging'); });
+  c.addEventListener('dragend',()=>c.classList.remove('dragging'));
+  c.addEventListener('click',e=>{ if(revealed)return; e.stopPropagation(); selectChip(c); });
+  c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();selectChip(c);} });
+  return c;
+}
+
+function selectChip(c){
+  if(selectedChip===c){ c.classList.remove('selected'); selectedChip=null; return; }
+  if(selectedChip) selectedChip.classList.remove('selected');
+  selectedChip=c; c.classList.add('selected');
+  ensureTimer();
+}
+
+function build(){
+  clearInterval(timerId); started=false; timeLeft=600; revealed=false; selectedChip=null;
+  timerEl.textContent='10:00'; timerEl.className='timer';
+  resultEl.className='result'; resultEl.innerHTML='';
+  checkBtn.disabled=true; checkBtn.textContent='Check answers';
+  trayEl.innerHTML=''; cardsEl.innerHTML='';
+
+  // two chips per principle (12 total), shuffled, each with a unique id
+  let pool=[]; Object.keys(SOLUTIONS).forEach(k=>{ pool.push(k); pool.push(k); });
+  shuffle(pool).forEach((k,idx)=>trayEl.appendChild(makeChip(k,'chip_'+idx)));
+
+  shuffle(SCENARIOS).forEach((s,i)=>{
+    const card=document.createElement('div'); card.className='scn'; card.dataset.answer=s.id;
+    const left=document.createElement('div'); left.className='txt';
+    left.innerHTML='<span class="num">Scenario '+(i+1)+'</span><div>'+s.text+'</div>'+
+                   '<div class="why" data-why="'+encodeURIComponent(s.why)+'"></div>';
+    const drop=document.createElement('div'); drop.className='drop'; drop.textContent='Drop a principle here';
+
+    drop.addEventListener('dragover',e=>{ if(revealed)return; e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+    drop.addEventListener('drop',e=>{ e.preventDefault(); drop.classList.remove('over');
+      if(revealed)return; const id=e.dataTransfer.getData('text/plain'); placeById(id,drop); });
+    drop.addEventListener('click',()=>{ if(revealed)return;
+      if(selectedChip){ placeChip(selectedChip,drop); selectedChip.classList.remove('selected'); selectedChip=null; }
+    });
+
+    card.appendChild(left); card.appendChild(drop);
+    cardsEl.appendChild(card);
+  });
+  updatePlaced();
+}
+
+function findChip(id){ return document.querySelector('.chip[data-id="'+id+'"]'); }
+function placeById(id,drop){ const chip=findChip(id); if(chip) placeChip(chip,drop); }
+
+function placeChip(chip,drop){
+  ensureTimer();
+  const existing=drop.querySelector('.chip');
+  if(existing && existing!==chip) trayEl.appendChild(existing);
+  chip.classList.add('placed');
+  drop.classList.add('filled'); drop.textContent='';
+  drop.appendChild(chip);
+  updatePlaced();
+}
+
+document.addEventListener('click',e=>{
+  const chip=e.target.closest('.chip.placed');
+  if(chip && !revealed && !selectedChip){
+    const drop=chip.parentElement;
+    trayEl.appendChild(chip); chip.classList.remove('placed','selected');
+    if(drop && drop.classList.contains('drop')){ drop.classList.remove('filled'); drop.textContent='Drop a principle here'; }
+    updatePlaced();
+  }
+});
+
+function updatePlaced(){
+  const n=cardsEl.querySelectorAll('.drop .chip').length;
+  placedEl.textContent=n;
+  checkBtn.disabled = n!==SCENARIOS.length || revealed;
+}
+
+function ensureTimer(){
+  if(started||revealed) return; started=true;
+  timerId=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60), s=timeLeft%60;
+    timerEl.textContent=m+':'+String(s).padStart(2,'0');
+    timerEl.className='timer'+(timeLeft<=60?' danger':timeLeft<=120?' warn':'');
+    if(timeLeft<=0){ clearInterval(timerId); reveal(true); }
+  },1000);
+}
+
+function reveal(timeUp){
+  revealed=true; clearInterval(timerId); checkBtn.disabled=true; selectedChip=null;
+  let score=0;
+  cardsEl.querySelectorAll('.scn').forEach(card=>{
+    const want=card.dataset.answer;
+    const chip=card.querySelector('.drop .chip');
+    const got=chip?chip.dataset.principle:null;   // match by principle, not unique id
+    const whyEl=card.querySelector('.why');
+    const whyText=decodeURIComponent(whyEl.dataset.why);
+    card.classList.add('revealed');
+    if(got===want){
+      score++; card.classList.add('correct');
+      if(chip) chip.querySelector('.mark').textContent='✓';
+      whyEl.className='why ok';
+      whyEl.innerHTML='<span class="ans">✓ Correct — '+SOLUTIONS[want]+'.</span> '+whyText;
+    }else{
+      card.classList.add('wrong');
+      if(chip) chip.querySelector('.mark').textContent='✗';
+      whyEl.className='why no';
+      whyEl.innerHTML='<span class="ans">✗ Best fit: '+SOLUTIONS[want]+'.</span> '+whyText;
+    }
+  });
+  showResult(score,timeUp);
+}
+
+function showResult(score,timeUp){
+  const total=SCENARIOS.length;
+  const pct=Math.round(score/total*100);
+  const used=600-timeLeft; const m=Math.floor(used/60), s=used%60;
+  let cls,msg;
+  if(score===total){cls='win';msg="Perfect — you can map real situations to the right Responsible AI principle.";}
+  else if(score>=9){cls='win';msg="Strong — the Responsible AI principles are well understood.";}
+  else if(score>=6){cls='mid';msg="Good start — review the notes below to sharpen the closest calls.";}
+  else{cls='low';msg="Worth another round — read the reasoning on each scenario, then reshuffle and retry.";}
+  resultEl.className='result show '+cls;
+  resultEl.innerHTML='<div class="score">'+score+' / '+total+'</div>'+
+    '<h2>'+pct+'%</h2><p>'+(timeUp?'⏰ Time! ':'')+msg+'</p>'+
+    '<p>Completed in '+m+':'+String(s).padStart(2,'0')+'. Scroll up to see the answer on each scenario.</p>';
+  resultEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+checkBtn.addEventListener('click',()=>reveal(false));
+resetBtn.addEventListener('click',build);
+build();
+</script>
+</body>
+</html>
